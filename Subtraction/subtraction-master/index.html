@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subtraction Master – Year 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hud">
+  <a class="brand" href="../../index.html" title="Back to Grade 4 Maths"><span class="mascot-mini" data-mascot></span><span class="brand-text">Subtraction Master</span></a>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <div class="pill" title="Points"><span aria-hidden="true">💎</span> <b id="hudPoints">0</b></div>
+  <div class="pill" title="Stars"><span aria-hidden="true">⭐</span> <b id="hudStars">0</b></div>
+  <button type="button" class="pill pill-btn" id="badgeBtn" aria-haspopup="dialog" title="My badges"><span aria-hidden="true">🏅</span> <b id="hudBadges">0</b></button>
+</header>
+
+<main id="deck">
+
+<!-- 1 WELCOME -->
+<section class="slide" data-title="Welcome">
+  <div class="slide-inner welcome">
+    <div class="welcome-hero">
+      <div class="mascot-big" data-mascot></div>
+      <div class="bubble">Hello! I'm <b>Professor Minus</b>. Complete every level and become a <b>Subtraction Master</b>!</div>
+    </div>
+    <h1 class="mega">Subtraction <span>Master</span></h1>
+    <p class="lead center">From taking away to four-digit column subtraction and word problems, solved step by step in your maths notebook.</p>
+    <div class="name-row card">
+      <label for="nameInput">✏️ Write your name for your certificate:</label>
+      <input id="nameInput" class="text-in" type="text" maxlength="30" placeholder="Your name" autocomplete="off">
+      <button type="button" class="btn big" data-goto="1">Start my mission ▶</button>
+    </div>
+    <h2 class="sec-h">🗺️ Mission map</h2>
+    <div class="map" id="missionMap"></div>
+  </div>
+</section>
+
+<!-- 2 WHAT IS SUBTRACTION -->
+<section class="slide" data-title="What is subtraction?">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 1 · Understanding subtraction</span>
+    <h2 class="slide-title">What is Subtraction?</h2>
+    <p class="lead">Subtraction means <b>taking away</b>, finding <b>how many are left</b>, or finding the <b>difference</b> between two numbers. We use the minus sign <b class="minus">−</b>.</p>
+    <div class="grid3">
+      <div class="card">
+        <h3>🍎 Take away</h3>
+        <div id="takeAway"></div>
+      </div>
+      <div class="card">
+        <h3>🐸 Jump back on a number line</h3>
+        <div id="numberLine"></div>
+      </div>
+      <div class="card">
+        <h3>⚖️ Find the difference</h3>
+        <div id="difference"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 PLACE VALUE -->
+<section class="slide" data-title="Place value">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 2 · Place value</span>
+    <h2 class="slide-title">Understanding Place Value</h2>
+    <p class="lead">Every digit lives in a <b>column</b>: Thousands, Hundreds, Tens and Ones. In column subtraction, digits must stay in their own column.</p>
+    <div class="two">
+      <div class="card">
+        <h3>🔎 Which column is it in?</h3>
+        <div id="pvQuiz"></div>
+      </div>
+      <div class="card">
+        <h3>📏 Line up the digits!</h3>
+        <p>To work out <b>1,250 − 685</b> we must line up the <b>ones</b> under the ones.</p>
+        <div class="align-demo">
+          <div class="align-box bad-box">
+            <div class="align-label">❌ Wrong</div>
+            <div class="mini-grid">
+              <span class="h th">Th</span><span class="h hh">H</span><span class="h tt">T</span><span class="h oo">O</span>
+              <span></span><span>1</span><span>2</span><span>5</span><span>0</span>
+              <span>−</span><span>6</span><span>8</span><span>5</span><span></span>
+            </div>
+            <p class="small">The 5 ones have ended up in the tens column!</p>
+          </div>
+          <div class="align-box good-box">
+            <div class="align-label">✅ Right</div>
+            <div class="mini-grid">
+              <span class="h th">Th</span><span class="h hh">H</span><span class="h tt">T</span><span class="h oo">O</span>
+              <span></span><span>1</span><span>2</span><span>5</span><span>0</span>
+              <span>−</span><span></span><span>6</span><span>8</span><span>5</span>
+            </div>
+            <p class="small">Ones under ones, tens under tens, hundreds under hundreds.</p>
+          </div>
+        </div>
+        <div class="rule">⭐ <b>Golden rule:</b> line up the <b>right-hand side</b> (the ones) first.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 NO EXCHANGING -->
+<section class="slide" data-title="Without exchanging">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 3 · Two digits</span>
+    <h2 class="slide-title">Subtraction Without Exchanging</h2>
+    <div class="two">
+      <div class="card">
+        <h3>How to write it</h3>
+        <ol class="steps-list">
+          <li>Write the <b>bigger number on top</b>.</li>
+          <li>Write the smaller number underneath, <b>ones under ones</b>, tens under tens.</li>
+          <li>Write the <b>minus sign</b> on the left of the second row and draw the line.</li>
+          <li>Always <b>start with the ones</b>: 6 − 4 = 2.</li>
+          <li>Then the tens: 7 − 3 = 4.</li>
+        </ol>
+        <div class="rule">Press <b>Next step ▶</b> to watch, then <b>✏️ Try it</b> yourself!</div>
+        <div class="legend"><span class="lg-ink">7 original digit</span><span class="lg-ex">4 exchanged</span><span class="lg-ans">2 answer</span></div>
+      </div>
+      <div id="nb76"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 EXCHANGING -->
+<section class="slide" data-title="With exchanging">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 4 · Exchanging</span>
+    <h2 class="slide-title">Subtraction With Exchanging</h2>
+    <p class="lead"><b>52 − 28:</b> we can't take 8 ones away from 2 ones, so we <b>exchange 1 ten for 10 ones</b>. 5 tens become 4 tens and 2 ones become 12 ones.</p>
+    <div class="two">
+      <div class="card">
+        <h3>🧱 Exchange the ten</h3>
+        <div id="blocks"></div>
+      </div>
+      <div id="nb52"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 THREE DIGITS -->
+<section class="slide" data-title="Three-digit subtraction">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 5 · Three digits</span>
+    <h2 class="slide-title">Three-Digit Subtraction</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Same method, one more column</h3>
+        <ol class="steps-list">
+          <li>Ones first, then tens, then <b>hundreds</b>.</li>
+          <li>In each column ask: <i>Is the top digit big enough?</i></li>
+          <li>If not, <b>exchange</b> from the column on the left.</li>
+          <li>Sometimes you need to exchange <b>more than once</b>!</li>
+        </ol>
+        <div class="rule">💡 <b>486 − 253</b> has no exchanges. <b>624 − 378</b> needs two!</div>
+      </div>
+      <div id="nb3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 TRICKY ZERO -->
+<section class="slide" data-title="The tricky zero">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 6 · Exchanging across zero</span>
+    <h2 class="slide-title">The Tricky Zero! 😮</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Zero has nothing to give!</h3>
+        <p>In <b>503 − 276</b>, the ones need help but there are <b>0 tens</b>. So we go next door to the <b>hundreds</b>:</p>
+        <div class="zero-chain">
+          <div><b class="c-h">5</b> hundreds → <b class="c-ex">4</b> hundreds</div>
+          <div><b class="c-t">0</b> tens → <b class="c-ex">10</b> tens → <b class="c-ex">9</b> tens</div>
+          <div><b class="c-o">3</b> ones → <b class="c-ex">13</b> ones</div>
+        </div>
+        <p class="small">503 is still 503: 4 hundreds + 9 tens + 13 ones = 400 + 90 + 13 = 503 ✓</p>
+        <div class="rule">Watch every digit change, then try it yourself!</div>
+      </div>
+      <div id="nbZero"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 FOUR DIGITS -->
+<section class="slide" data-title="Four-digit subtraction">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 7 · Four digits</span>
+    <h2 class="slide-title">Four-Digit Subtraction</h2>
+    <div class="two">
+      <div class="card">
+        <h3>✅ Notebook checklist</h3>
+        <ul class="check-list">
+          <li>Line up Th, H, T and O.</li>
+          <li>Start with the <b>ones</b>.</li>
+          <li>Top digit too small? <b>Exchange</b>.</li>
+          <li>Cross out neatly and write the new digit <b>above</b>.</li>
+          <li>Zero next door? Keep going left.</li>
+          <li>Check with addition!</li>
+        </ul>
+      </div>
+      <div id="nb4"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 CHECK -->
+<section class="slide" data-title="Check your answer">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 8 · Checking answers</span>
+    <h2 class="slide-title">Check Your Answer With Addition</h2>
+    <p class="lead">Addition is the <b>inverse</b> (opposite) of subtraction. Add your answer to the number you took away. You should get back to the number you started with!</p>
+    <div class="two">
+      <div class="card inverse-explain">
+        <div class="inv-row"><span class="inv-big">624 − 378 = <b class="c-ans">246</b></span></div>
+        <div class="inv-arrow">⬇ check ⬇</div>
+        <div class="inv-row"><span class="inv-big"><b class="c-ans">246</b> + 378 = 624 ✓</span></div>
+        <p>If the addition doesn't give the starting number, go back and look for a mistake.</p>
+      </div>
+      <div class="card"><h3>✏️ Your turn: check it!</h3><div id="inverse"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 FIND THE MISTAKE -->
+<section class="slide" data-title="Find the mistake">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 8 · Checking answers</span>
+    <h2 class="slide-title">🔍 Find the Mistake!</h2>
+    <p class="lead">Each of these notebooks has <b>one mistake</b>. Click the <b>column</b> where it went wrong.</p>
+    <div id="mistakes"></div>
+  </div>
+</section>
+
+<!-- 11 UNDERSTANDING WORD PROBLEMS -->
+<section class="slide" data-title="Understanding word problems">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 9 · Word problems</span>
+    <h2 class="slide-title">Understanding Word Problems</h2>
+    <p class="lead">A word problem is a maths question hidden inside a story. Be a <b>maths detective</b> and follow these 6 steps:</p>
+    <div class="strategy">
+      <div class="strat"><span>1</span><b>📖 Read</b> the whole question carefully.</div>
+      <div class="strat"><span>2</span><b>🔢 Find</b> the important numbers.</div>
+      <div class="strat"><span>3</span><b>🎯 Decide</b> what you need to find.</div>
+      <div class="strat"><span>4</span><b>➖ Choose</b> the operation.</div>
+      <div class="strat"><span>5</span><b>📒 Solve</b> it vertically with working.</div>
+      <div class="strat"><span>6</span><b>💬 Answer</b> in a full sentence.</div>
+    </div>
+    <div class="card">
+      <h3>🔑 Clue words: add or subtract?</h3>
+      <p class="small">Click ➕ or ➖ for each clue word.</p>
+      <div id="keywords"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 ONE-STEP WORD PROBLEMS -->
+<section class="slide" data-title="One-step word problems">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 9 · Word problems</span>
+    <h2 class="slide-title">🕵️ Word Problem Detective</h2>
+    <p class="lead">Solve each story step by step. Don't rush. Think first!</p>
+    <div id="detective1"></div>
+  </div>
+</section>
+
+<!-- 13 CHALLENGING WORD PROBLEMS -->
+<section class="slide" data-title="Challenging word problems">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 9 · Word problems</span>
+    <h2 class="slide-title">🧠 Challenging Word Problems</h2>
+    <p class="lead">Bigger numbers, tricky wording and numbers you <b>don't</b> need. Read very carefully!</p>
+    <div id="detective2"></div>
+  </div>
+</section>
+
+<!-- 14-18 PRACTICE LEVELS -->
+<section class="slide" data-title="Level 1 – Easy">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 10 · Practice</span>
+    <h2 class="slide-title">🟢 Level 1 – Easy</h2>
+    <p class="lead">Two-digit subtraction with no exchanging.</p>
+    <div data-level="0"></div>
+  </div>
+</section>
+<section class="slide" data-title="Level 2 – Exchanging">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 10 · Practice</span>
+    <h2 class="slide-title">🔵 Level 2 – Exchanging</h2>
+    <p class="lead">Two-digit subtraction where you need to exchange 1 ten.</p>
+    <div data-level="1"></div>
+  </div>
+</section>
+<section class="slide" data-title="Level 3 – Three digits">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 10 · Practice</span>
+    <h2 class="slide-title">🟠 Level 3 – Three Digits</h2>
+    <p class="lead">Hundreds, tens and ones, with and without exchanging.</p>
+    <div data-level="2"></div>
+  </div>
+</section>
+<section class="slide" data-title="Level 4 – Four digits">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 10 · Practice</span>
+    <h2 class="slide-title">🔴 Level 4 – Four Digits</h2>
+    <p class="lead">Thousands, hundreds, tens and ones.</p>
+    <div data-level="3"></div>
+  </div>
+</section>
+<section class="slide" data-title="Level 5 – Expert">
+  <div class="slide-inner">
+    <span class="stage-tag">Stage 10 · Practice</span>
+    <h2 class="slide-title">🟣 Level 5 – Expert</h2>
+    <p class="lead">Lots of zeros! Exchange across more than one column.</p>
+    <div data-level="4"></div>
+  </div>
+</section>
+
+<!-- 19 ASSESSMENT -->
+<section class="slide" data-title="Final assessment">
+  <div class="slide-inner">
+    <span class="stage-tag">Final challenge</span>
+    <h2 class="slide-title">🎯 Final Assessment</h2>
+    <div id="assessment"></div>
+  </div>
+</section>
+
+<!-- 20 CERTIFICATE -->
+<section class="slide" data-title="Certificate">
+  <div class="slide-inner">
+    <h2 class="slide-title no-print">🎓 Your Certificate</h2>
+    <div class="cert-tools no-print card">
+      <label for="certName">Name on certificate:</label>
+      <input id="certName" class="text-in" type="text" maxlength="30" placeholder="Your name" autocomplete="off">
+      <button type="button" class="btn" id="printCert">🖨️ Print / Save as PDF</button>
+      <button type="button" class="btn ghost" data-goto="13">🔁 Practise more</button>
+      <button type="button" class="btn ghost" id="resetAll">🗑️ Start again</button>
+    </div>
+    <div id="certificate"></div>
+  </div>
+</section>
+
+</main>
+
+<nav class="bottom-nav" aria-label="Slides">
+  <button type="button" class="btn nav-btn" id="prevBtn" aria-label="Previous slide">◀ <span class="hide-sm">Back</span></button>
+  <div class="nav-mid">
+    <div class="nav-title" id="navTitle"></div>
+    <div class="dots" id="dots"></div>
+  </div>
+  <button type="button" class="btn nav-btn" id="nextBtn" aria-label="Next slide"><span class="hide-sm">Next</span> ▶</button>
+</nav>
+
+<div class="drawer" id="badgeDrawer" role="dialog" aria-modal="true" aria-label="My badges" hidden>
+  <div class="drawer-card">
+    <div class="drawer-head"><h2>🏅 My Badges</h2><button type="button" class="btn ghost" id="closeDrawer">Close ✕</button></div>
+    <div id="badgeList" class="badge-list"></div>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script src="script.js"></script>
+</body>
+</html>
