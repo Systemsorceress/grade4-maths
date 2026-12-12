@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#eceef3" />
+<title>Glide Board</title>
+<link rel="stylesheet" href="assets/css/app.css" />
+</head>
+<body>
+<div class="app" id="app">
+  <!-- Drawing surface: paper, committed ink and live overlay are separate layers -->
+  <main id="stage" class="stage" aria-label="Whiteboard drawing surface">
+    <canvas id="bg"></canvas>
+    <canvas id="ink"></canvas>
+    <canvas id="live"></canvas>
+    <textarea id="textEditor" class="text-editor" spellcheck="false" hidden aria-label="Text box"></textarea>
+    <div id="selBar" class="sel-bar" hidden></div>
+  </main>
+
+  <header class="topbar" id="topbar">
+    <div class="brand" title="Glide Board">glide<span>.</span></div>
+    <div class="tgroup">
+      <button class="tbtn" id="undoBtn" data-tip="Undo" data-key="Ctrl+Z"></button>
+      <button class="tbtn" id="redoBtn" data-tip="Redo" data-key="Ctrl+Y"></button>
+    </div>
+    <div class="tgroup pages-group">
+      <button class="tbtn" id="prevPage" data-tip="Previous page" data-key="PgUp"></button>
+      <button class="tbtn label-btn" id="pagesBtn" data-tip="All pages"><span id="pageLabel">1 / 1</span></button>
+      <button class="tbtn" id="nextPage" data-tip="Next page" data-key="PgDn"></button>
+      <button class="tbtn" id="addPage" data-tip="New page"></button>
+    </div>
+    <div class="tgroup">
+      <button class="tbtn label-btn" id="paperBtn" data-tip="Page style & paper"><span class="paper-chip" id="paperChip"></span><span id="paperName">Paper</span></button>
+      <button class="tbtn" id="orientBtn" data-tip="Portrait / landscape"></button>
+    </div>
+    <div class="tgroup zoom-group">
+      <button class="tbtn" id="zoomOut" data-tip="Zoom out" data-key="Ctrl −"></button>
+      <button class="tbtn label-btn zoom-label" id="zoomBtn" data-tip="Zoom options"><span id="zoomLabel">100%</span></button>
+      <button class="tbtn" id="zoomIn" data-tip="Zoom in" data-key="Ctrl +"></button>
+      <button class="tbtn" id="fitBtn" data-tip="Fit page to screen" data-key="Ctrl+0"></button>
+    </div>
+    <div class="spacer"></div>
+    <div class="save-state" id="saveState" title="Your work is saved automatically in this browser"><i></i><span>Saved</span></div>
+    <div class="tgroup">
+      <button class="tbtn" id="openBtn" data-tip="Open project file" data-key="Ctrl+O"></button>
+      <button class="tbtn" id="saveBtn" data-tip="Save project file" data-key="Ctrl+S"></button>
+      <button class="tbtn label-btn accent" id="exportBtn" data-tip="Export PNG / PDF, print"><span class="ic-slot"></span><span>Export</span></button>
+      <button class="tbtn danger" id="clearBtn" data-tip="Clear page"></button>
+    </div>
+    <div class="tgroup">
+      <button class="tbtn" id="presentBtn" data-tip="Present (full screen)" data-key="F"></button>
+      <button class="tbtn" id="settingsBtn" data-tip="Input & writing settings"></button>
+    </div>
+  </header>
+
+  <nav class="toolrail" id="toolrail" aria-label="Tools"></nav>
+  <div class="contextbar" id="contextBar" aria-label="Tool options"></div>
+
+  <!-- Present mode mini dock -->
+  <div class="present-dock" id="presentDock"></div>
+
+  <div class="popover paper-panel" id="paperPanel" hidden></div>
+  <div class="popover pages-panel" id="pagesPanel" hidden></div>
+  <div class="popover menu" id="exportMenu" hidden></div>
+  <div class="popover menu" id="zoomMenu" hidden></div>
+  <div class="popover menu" id="shapeMenu" hidden></div>
+  <div class="popover settings-panel" id="settingsPanel" hidden></div>
+  <div class="diag" id="diag" hidden></div>
+
+  <div class="modal-backdrop" id="modal" hidden><div class="modal" role="dialog" aria-modal="true"></div></div>
+  <div class="tooltip" id="tooltip" hidden></div>
+  <div class="toast" id="toast" role="status"></div>
+  <input type="file" id="openFile" accept=".json,.glide,application/json" hidden />
+</div>
+<div id="printArea" aria-hidden="true"></div>
+
+<script src="assets/js/util.js"></script>
+<script src="assets/js/geometry.js"></script>
+<script src="assets/js/paper.js"></script>
+<script src="assets/js/model.js"></script>
+<script src="assets/js/render.js"></script>
+<script src="assets/js/tools.js"></script>
+<script src="assets/js/input.js"></script>
+<script src="assets/js/storage.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
