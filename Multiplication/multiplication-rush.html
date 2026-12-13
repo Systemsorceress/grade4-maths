@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiplication Rush — Arcade Runner</title>
+<style>
+:root{--bg:#101329;--panel:#202649;--line:#414a78;--gold:#ffcf55;--purple:#805cff;--green:#50dda0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+button,select,input{font:inherit}button{border:0;border-radius:11px;padding:11px 16px;font-weight:800;cursor:pointer;transition:.15s}
+button:hover{transform:translateY(-2px);filter:brightness(1.08)}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 4%;background:#191d3b;border-bottom:2px solid #343961}
+.logo{font-weight:900;font-size:clamp(18px,3vw,25px);color:var(--gold)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#292f53;padding:9px 12px;border-radius:10px;font-weight:bold}
+main{max-width:1100px;margin:auto;padding:18px}
+.modes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:15px}
+.mode,.secondary{background:#343d68;color:#fff}.mode.active,.primary{background:var(--purple);color:white}
+.game{position:relative;border:3px solid var(--line);border-radius:17px;overflow:hidden;background:#17234e;box-shadow:0 14px 40px #0007}
+canvas{display:block;width:100%;height:auto}
+.overlay{position:absolute;inset:0;z-index:5;background:#080d21e9;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.overlay.hidden{display:none}.overlay-content{max-width:540px}.overlay h1{font-size:clamp(30px,6vw,52px);color:var(--gold);margin:0 0 12px}
+.overlay p{line-height:1.6;color:#d1d7f5}.overlay button{margin:5px}
+.panel{margin-top:15px;padding:17px;background:#22294e;border:2px solid #454f80;border-radius:16px;text-align:center}
+.kicker{font-size:13px;color:#b8c1e9;font-weight:bold;letter-spacing:1px}
+.question{font-size:clamp(40px,8vw,65px);font-weight:900;color:var(--gold);margin:8px}
+.timer-track{height:11px;max-width:520px;margin:12px auto;background:#101329;border-radius:20px;overflow:hidden}
+.timer-bar{height:100%;width:100%;background:var(--green);transition:width .08s linear}
+.answer-row{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.answer-row input{width:145px;max-width:45%;padding:11px;border:2px solid #59618e;border-radius:10px;text-align:center;font-size:18px}
+.mic{background:#e94f86;color:#fff}.success{background:var(--green);color:#102c25}
+.feedback{min-height:28px;margin:12px 0 3px;font-weight:bold}.good{color:#59eaa4}.bad{color:#ff9aaa}
+.hint{font-size:13px;color:#bac4e9;line-height:1.5}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 12px;color:var(--gold)}.progress{height:11px;background:#11162f;border-radius:10px;overflow:hidden}.progress div{height:100%;width:0;background:var(--green)}
+.settings{display:none;margin-top:12px;padding:12px;background:#171d3c;border-radius:10px;text-align:left}
+.settings label{display:block;margin:10px 0 5px}.settings select{width:100%;padding:9px;border-radius:8px}
+@media(max-width:650px){.cards{grid-template-columns:1fr}main{padding:12px}.stat{font-size:12px;padding:7px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⚡ MULTIPLICATION RUSH</div>
+  <div class="stats">
+    <div class="stat">⭐ <span id="score">0</span></div>
+    <div class="stat">❤️ <span id="lives">3</span></div>
+    <div class="stat">🔥 <span id="streak">0</span></div>
+    <div class="stat">🪙 <span id="coins">0</span></div>
+  </div>
+</header>
+<main>
+  <nav class="modes">
+    <button class="mode active" data-mode="runner">🏃 Table Runner</button>
+    <button class="mode" data-mode="speed">⚡ Speed Run</button>
+    <button class="mode" data-mode="boss">👾 Boss Battle</button>
+    <button class="mode" data-mode="practice">📚 Practice</button>
+  </nav>
+
+  <section class="game">
+    <canvas id="game" width="1000" height="430" aria-label="Multiplication Rush game"></canvas>
+    <div class="overlay" id="startOverlay">
+      <div class="overlay-content">
+        <h1>🚀 MULTIPLICATION RUSH</h1>
+        <p>Answer aloud to make your runner jump over the incoming obstacle. Time your answer before it reaches you. Start with the 7 and 8 times tables!</p>
+        <button class="primary" id="startBtn">START RUNNING ▶</button>
+      </div>
+    </div>
+    <div class="overlay hidden" id="endOverlay">
+      <div class="overlay-content">
+        <h1 id="endTitle">RUN OVER!</h1><p id="endText"></p>
+        <button class="primary" id="againBtn">PLAY AGAIN ↻</button>
+        <button class="secondary" id="menuBtn">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="kicker" id="modeLabel">TABLE RUNNER · SPEAK BEFORE THE OBSTACLE ARRIVES</div>
+    <div class="question" id="question">7 × 8 = ?</div>
+    <div class="timer-track"><div class="timer-bar" id="timerBar"></div></div>
+    <div id="timerText" class="kicker">READY?</div>
+    <div class="answer-row" style="margin-top:12px">
+      <button class="mic" id="micBtn">🎤 SPEAK ANSWER</button>
+      <input id="answerInput" type="number" inputmode="numeric" placeholder="Answer">
+      <button class="primary" id="submitBtn">SUBMIT</button>
+    </div>
+    <div class="feedback" id="feedback">Press START RUNNING to begin.</div>
+    <div class="hint" id="hint">A correct spoken answer triggers a jump. If the obstacle reaches the runner first, you lose a life.</div>
+  </section>
+
+  <section class="cards">
+    <div class="card">
+      <h3>🏆 RUN PROGRESS</h3>
+      <p>Questions attempted: <b id="total">0</b></p>
+      <p>Correct answers: <b id="correct">0</b></p>
+      <p>Accuracy: <b id="accuracy">0%</b></p>
+      <p>Level: <b id="level">1</b></p>
+      <div class="progress"><div id="levelProgress"></div></div>
+    </div>
+    <div class="card">
+      <h3>🎯 TEACHER SETTINGS</h3>
+      <p class="hint">Choose the tables and challenge speed.</p>
+      <button class="secondary" id="settingsBtn">⚙ OPEN SETTINGS</button>
+      <div class="settings" id="settings">
+        <label for="tables">Multiplication tables</label>
+        <select id="tables">
+          <option value="7,8">7 and 8</option><option value="7">7 only</option><option value="8">8 only</option>
+          <option value="6,7,8,9">6 to 9</option><option value="2,3,4,5,6,7,8,9,10">2 to 10</option>
+        </select>
+        <label for="seconds">Answer window</label>
+        <select id="seconds"><option value="5">5 seconds</option><option value="3">3 seconds</option><option value="8">8 seconds</option></select>
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty"><option value="normal">Normal</option><option value="easy">Easy (×1 to ×6)</option><option value="hard">Hard (×1 to ×12, faster)</option></select>
+        <button class="success" id="saveSettings">SAVE SETTINGS</button>
+        <button class="secondary" id="resetProgress">RESET SAVED PROGRESS</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const canvas = $("game"), ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height, GROUND = 350, PLAYER_X = 165;
+const storeKey = "multiplicationRush_v2";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(storeKey) || "{}"); } catch(e) {}
+let state = {
+  mode:"runner", running:false, raf:0, last:0, elapsed:0,
+  score:0, lives:3, streak:0, coins:saved.coins||0,
+  total:saved.total||0, correct:saved.correct||0, level:saved.level||1,
+  tables:[7,8], seconds:5, difficulty:"normal",
+  a:7,b:8,answer:56, questionOpen:false, questionStart:0,
+  obstacleX:850, obstaclePassed:false, jumpT:0, jumpDuration:.78,
+  playerY:GROUND, vy:0, grounded:true, invulnerable:0,
+  obstacleType:0, particles:[], clouds:[180,520,850],
+  bossHP:5, bossMax:5, feedbackTimer:0, recognition:null,
+  awaitingNext:false, questionCount:0
+};
+const modeNames = {
+ runner:"TABLE RUNNER · SPEAK BEFORE THE OBSTACLE ARRIVES",
+ speed:"SPEED RUN · QUICK THINKING, QUICK JUMPS",
+ boss:"BOSS BATTLE · CORRECT ANSWERS DAMAGE THE BOSS",
+ practice:"PRACTICE · NO TIMER, KEEP LEARNING"
+};
+function persist(){
+  try { localStorage.setItem(storeKey, JSON.stringify({
+    coins:state.coins,total:state.total,correct:state.correct,level:state.level
+  })); } catch(e){}
+}
+function stats(){
+  $("score").textContent=state.score; $("lives").textContent=state.lives;
+  $("streak").textContent=state.streak; $("coins").textContent=state.coins;
+  $("total").textContent=state.total; $("correct").textContent=state.correct;
+  $("accuracy").textContent=state.total?Math.round(state.correct/state.total*100)+"%":"0%";
+  $("level").textContent=state.level;
+  $("levelProgress").style.width=((state.correct%10)*10)+"%";
+  persist();
+}
+function say(text){
+  if(!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.96;u.pitch=1.08;
+  window.speechSynthesis.speak(u);
+}
+function feedback(text,kind=""){
+  $("feedback").textContent=text;$("feedback").className="feedback "+kind;
+}
+function chooseQuestion(){
+  const table=state.tables[Math.floor(Math.random()*state.tables.length)];
+  const max=state.difficulty==="easy"?6:12;
+  state.a=table;state.b=Math.floor(Math.random()*max)+1;state.answer=state.a*state.b;
+  $("question").textContent=`${state.a} × ${state.b} = ?`;
+  $("answerInput").value="";
+  state.questionOpen=true;state.questionStart=performance.now();
+  state.questionCount++;state.awaitingNext=false;
+  $("timerBar").style.width="100%";
+  if(state.mode==="practice"){
+    $("timerText").textContent="NO TIMER · TAKE YOUR TIME";
+  }else{
+    $("timerText").textContent=state.seconds.toFixed(1)+" SECONDS";
+  }
+}
+function answerTime(){
+  return state.mode==="speed"?Math.min(3,state.seconds):state.seconds;
+}
+function parseSpokenNumber(input){
+  const s=input.toLowerCase().replace(/-/g," ").replace(/[^\w\s]/g," ").trim();
+  const digit=s.match(/\b\d{1,3}\b/);if(digit)return Number(digit[0]);
+  const units={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
+  const tens={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+  let total=0,found=false;
+  for(const word of s.split(/\s+/)){
+    if(word==="and")continue;
+    if(Object.hasOwn(units,word)){total+=units[word];found=true;}
+    else if(Object.hasOwn(tens,word)){total+=tens[word];found=true;}
+  }
+  return found&&total<=144?total:null;
+}
+function submit(value){
+  if(!state.running||!state.questionOpen||state.mode==="practice"&&state.awaitingNext)return;
+  if(String(value).trim()==="")return;
+  const n=Number(value);if(!Number.isFinite(n))return;
+  if(n===state.answer) correctAnswer();
+  else {
+    feedback("Not quite — try again before the obstacle arrives.","bad");
+    $("answerInput").select();
+  }
+}
+function correctAnswer(){
+  if(!state.questionOpen)return;
+  state.questionOpen=false;state.total++;state.correct++;state.score+=10;state.coins++;state.streak++;
+  if(state.streak%5===0){state.score+=25;state.coins+=3;feedback("🔥 FIVE IN A ROW! BONUS COINS!","good");}
+  else feedback("PERFECT! JUMP! +10 POINTS","good");
+  if(state.correct%10===0){state.level++;state.score+=30;feedback("🏆 LEVEL UP! AMAZING WORK!","good");}
+  state.jumpT=0;state.vy=-760;state.grounded=false;
+  if(state.mode==="boss"){state.bossHP=Math.max(0,state.bossHP-1);burst(790,230,"#ffcf55",22);}
+  burst(PLAYER_X+25,state.playerY-40,"#70e8bc",13);
+  $("timerText").textContent="SUCCESS!";
+  $("timerBar").style.width="0%";
+  stats();say("Correct! Great jump!");
+  if(state.mode==="practice"){
+    state.awaitingNext=true;
+    setTimeout(()=>{if(state.running&&state.mode==="practice"){chooseQuestion();feedback("New question. You can take your time.","good");}},950);
+  }
+}
+function missObstacle(){
+  if(state.obstaclePassed)return;
+  state.obstaclePassed=true;
+  state.lives--;state.streak=0;state.total++;
+  feedback("OH! THE OBSTACLE CAUGHT YOU. ANSWER: "+state.answer,"bad");
+  stats();burst(PLAYER_X,GROUND-15,"#ff708a",16);
+  state.invulnerable=1.1;
+  if(state.lives<=0){finish("RUN OVER!","Great effort! You scored "+state.score+" points.");return;}
+  // Give a brief recovery and a fresh obstacle/question.
+  state.obstacleX=W+150;state.obstaclePassed=false;
+  setTimeout(()=>{if(state.running){chooseQuestion();feedback("Ready for the next obstacle!","");}},1100);
+}
+function finish(title,msg){
+  stop();
+  $("endTitle").textContent=title;$("endText").textContent=msg;
+  $("endOverlay").classList.remove("hidden");
+}
+function stop(){
+  state.running=false;cancelAnimationFrame(state.raf);
+  if(state.recognition){try{state.recognition.abort();}catch(e){}state.recognition=null;}
+  if("speechSynthesis"in window)window.speechSynthesis.cancel();
+}
+function start(){
+  stop();
+  state.score=0;state.lives=3;state.streak=0;state.level=1;
+  state.obstacleX=850;state.obstaclePassed=false;state.playerY=GROUND;
+  state.vy=0;state.grounded=true;state.jumpT=0;state.invulnerable=0;
+  state.particles=[];state.bossHP=state.bossMax;state.elapsed=0;
+  state.running=true;state.last=performance.now();state.questionOpen=false;
+  $("startOverlay").classList.add("hidden");$("endOverlay").classList.add("hidden");
+  $("modeLabel").textContent=modeNames[state.mode];
+  stats();chooseQuestion();feedback("Here comes your first obstacle. Speak your answer!","good");
+  state.raf=requestAnimationFrame(loop);
+}
+function loop(now){
+  if(!state.running)return;
+  let dt=Math.min((now-state.last)/1000,.04);state.last=now;state.elapsed+=dt;
+  update(dt,now);draw(now);
+  state.raf=requestAnimationFrame(loop);
+}
+function update(dt,now){
+  const speed=(state.mode==="speed"?330:state.difficulty==="hard"?275:230)+(state.level-1)*7;
+  if(state.mode!=="practice"){
+    state.obstacleX-=speed*dt;
+    if(state.questionOpen){
+      const elapsed=(now-state.questionStart)/1000;
+      const left=Math.max(0,answerTime()-elapsed);
+      $("timerText").textContent=left.toFixed(1)+" SECONDS";
+      $("timerBar").style.width=(left/answerTime()*100)+"%";
+      if(left<=0){state.questionOpen=false;$("timerText").textContent="TOO SLOW!";missObstacle();}
+    }
+    // Obstacle passes the runner: collision is avoided only if the answer triggered a jump.
+    if(!state.obstaclePassed && state.obstacleX<PLAYER_X+42 && state.obstacleX>PLAYER_X-35){
+      if(state.playerY<GROUND-42){
+        state.obstaclePassed=true;state.score+=5;state.coins++;
+        feedback("NICE DODGE! +5 BONUS","good");stats();
+        burst(PLAYER_X+25,GROUND-35,"#ffcf55",12);
+      }else if(!state.questionOpen){
+        missObstacle();
+      }
+    }
+    if(state.obstacleX<-70){
+      state.obstacleX=W+Math.random()*220+100;state.obstaclePassed=false;
+      state.obstacleType=(state.obstacleType+1)%3;
+      if(state.mode==="boss"&&state.bossHP<=0){finish("🏆 BOSS DEFEATED!","You beat the multiplication monster! Fantastic work.");return;}
+      if(!state.questionOpen){chooseQuestion();feedback("Next obstacle! Get ready!","");}
+    }
+  }
+  // Simple jump physics with gravity.
+  if(!state.grounded){
+    state.vy+=1900*dt;state.playerY+=state.vy*dt;
+    if(state.playerY>=GROUND){state.playerY=GROUND;state.vy=0;state.grounded=true;}
+  }
+  if(state.invulnerable>0)state.invulnerable-=dt;
+  for(const p of state.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=450*dt;p.life-=dt;}
+  state.particles=state.particles.filter(p=>p.life>0);
+}
+function burst(x,y,color,count){
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2,s=70+Math.random()*220;
+    state.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.45+Math.random()*.55,color});
+  }
+}
+function rounded(x,y,w,h,r,color){
+  ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+}
+function drawBackground(now){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#15234c");g.addColorStop(1,"#65508f");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // stars
+  for(let i=0;i<45;i++){const x=(i*197-state.elapsed*18%W+W)%W,y=(i*67)%210;ctx.globalAlpha=.35+(i%3)*.18;ctx.fillStyle="#fff";ctx.fillRect(x,y,3,3);}
+  ctx.globalAlpha=1;
+  ctx.fillStyle="#ffdf86";ctx.beginPath();ctx.arc(840,75,34,0,Math.PI*2);ctx.fill();
+  // distant hills
+  ctx.fillStyle="#303b72";
+  for(let i=0;i<6;i++){const x=i*220-(state.elapsed*25%220);ctx.beginPath();ctx.moveTo(x,GROUND);ctx.lineTo(x+110,145);ctx.lineTo(x+220,GROUND);ctx.fill();}
+  // foreground ground
+  ctx.fillStyle="#202a55";ctx.fillRect(0,GROUND,W,H-GROUND);
+  ctx.fillStyle="#63dba4";ctx.fillRect(0,GROUND,W,9);
+  ctx.fillStyle="#ffcf55";
+  for(let i=0;i<24;i++){const x=(i*65-state.elapsed*150%65+W)%W;ctx.fillRect(x,GROUND+28,22,5);}
+  // small plants
+  for(let i=0;i<10;i++){const x=(i*125-state.elapsed*80%125+W)%W;ctx.fillStyle="#42b987";ctx.fillRect(x,GROUND-13,4,13);ctx.fillRect(x-7,GROUND-12,8,4);ctx.fillRect(x+3,GROUND-19,8,4);}
+}
+function drawRunner(now){
+  const x=PLAYER_X,y=state.playerY;
+  if(state.invulnerable>0&&Math.floor(now/90)%2===0)return;
+  ctx.save();ctx.translate(x,y);
+  const run=Math.sin(now/65)*9;
+  // shadow shrinks during jump
+  ctx.globalAlpha=Math.max(.15,1-(GROUND-y)/190);
+  ctx.fillStyle="#10152c";ctx.beginPath();ctx.ellipse(0,3,25,7,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  // legs
+  ctx.lineCap="round";ctx.lineWidth=8;ctx.strokeStyle="#70d7ff";
+  ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(-10+run,18);ctx.moveTo(0,-7);ctx.lineTo(10-run,18);ctx.stroke();
+  // body and arms
+  ctx.strokeStyle="#ffcf55";ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(0,-43);ctx.lineTo(0,-7);ctx.stroke();
+  ctx.strokeStyle="#ffd2a3";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,-35);ctx.lineTo(-17,-20+run*.35);ctx.moveTo(0,-35);ctx.lineTo(17,-23-run*.35);ctx.stroke();
+  // head
+  ctx.fillStyle="#ffd2a3";ctx.beginPath();ctx.arc(0,-59,15,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#282342";ctx.beginPath();ctx.arc(5,-61,2.5,0,Math.PI*2);ctx.fill();
+  // headband
+  ctx.strokeStyle="#f36c9b";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-12,-67);ctx.lineTo(12,-67);ctx.stroke();
+  ctx.restore();
+}
+function drawObstacle(){
+  const x=state.obstacleX;
+  if(state.mode==="boss"){
+    // Boss monster stationed to the right, health bar decreases on correct answers.
+    rounded(755,178,145,145,27,"#914ee8");
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(793,225,17,0,Math.PI*2);ctx.arc(860,225,17,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#281742";ctx.fillRect(789,220,8,10);ctx.fillRect(856,220,8,10);
+    rounded(815,265,34,8,4,"#ffcf55");
+    ctx.fillStyle="#17152f";ctx.fillRect(735,145,185,13);
+    ctx.fillStyle="#52e3a0";ctx.fillRect(735,145,185*(state.bossHP/state.bossMax),13);
+    ctx.fillStyle="#fff";ctx.font="bold 14px Arial";ctx.fillText("BOSS HEALTH",790,135);
+  }else{
+    // Approaching spiked obstacle
+    ctx.fillStyle=state.obstacleType===1?"#ff9f52":state.obstacleType===2?"#b58aff":"#ed668b";
+    ctx.beginPath();ctx.moveTo(x,GROUND);ctx.lineTo(x+28,GROUND-60);ctx.lineTo(x+57,GROUND);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#ffd2df";ctx.fillRect(x+24,GROUND-20,10,5);
+    // obstacle warning marker
+    if(x<520&&x>PLAYER_X+65){ctx.fillStyle="#ffcf55";ctx.font="bold 14px Arial";ctx.fillText("JUMP!",x-5,GROUND-75);}
+  }
+}
+function draw(){
+  const now=performance.now();drawBackground(now);drawObstacle();drawRunner(now);
+  for(const p of state.particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,5,5);}ctx.globalAlpha=1;
+  ctx.fillStyle="#fff";ctx.font="bold 18px Arial";ctx.fillText("LEVEL "+state.level,24,32);
+  if(state.mode==="practice"){ctx.fillStyle="#d9e4ff";ctx.font="bold 16px Arial";ctx.fillText("PRACTICE MODE — NO OBSTACLE TIMER",24,60);}
+}
+function listen(){
+  if(!state.running){feedback("Press Start first.");return;}
+  if(state.mode==="practice"&&!state.questionOpen){return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){feedback("Speech recognition is unavailable in this browser. Type the answer instead.","bad");return;}
+  if(state.recognition){try{state.recognition.abort();}catch(e){}}
+  const rec=new SR();state.recognition=rec;rec.lang="en-US";rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=3;
+  $("micBtn").textContent="🔴 LISTENING…";feedback("Listening — say the answer clearly.");
+  rec.onresult=e=>{
+    if(!state.running||!state.questionOpen)return;
+    let parsed=null;
+    for(let i=0;i<e.results[0].length;i++){parsed=parseSpokenNumber(e.results[0][i].transcript);if(parsed!==null)break;}
+    if(parsed===null)feedback("I didn't catch a number. Try again or type it.","bad");
+    else{$("answerInput").value=parsed;submit(parsed);}
+  };
+  rec.onerror=e=>feedback(e.error==="not-allowed"?"Microphone permission was denied. Use the answer box.":"I couldn't hear that. Try again.","bad");
+  rec.onend=()=>{$("micBtn").textContent="🎤 SPEAK ANSWER";if(state.recognition===rec)state.recognition=null;};
+  try{rec.start();}catch(e){feedback("Microphone is busy. Try again.","bad");}
+}
+function setMode(mode){
+  if(state.running)stop();
+  state.mode=mode;
+  document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+  $("modeLabel").textContent=modeNames[mode];
+  $("question").textContent=mode==="practice"?"Practice is ready!":"7 × 8 = ?";
+  $("hint").textContent=mode==="practice"?"Untimed practice: answer, learn, and move to the next question.":"A correct answer makes the runner jump. The obstacle keeps moving, so answer promptly!";
+  $("startOverlay").classList.remove("hidden");$("endOverlay").classList.add("hidden");
+  draw();
+}
+function saveSettings(){
+  state.tables=$("tables").value.split(",").map(Number);
+  state.seconds=Number($("seconds").value);state.difficulty=$("difficulty").value;
+  $("settings").style.display="none";
+  if(state.running){state.obstacleX=850;state.obstaclePassed=false;chooseQuestion();}
+  feedback("Settings saved. Ready for your next run!","good");
+}
+function resetSaved(){
+  if(!confirm("Reset saved totals, coins and level?"))return;
+  localStorage.removeItem(storeKey);state.coins=0;state.total=0;state.correct=0;state.level=1;stats();
+}
+$("startBtn").addEventListener("click",start);
+$("againBtn").addEventListener("click",start);
+$("menuBtn").addEventListener("click",()=>{$("endOverlay").classList.add("hidden");$("startOverlay").classList.remove("hidden");});
+$("micBtn").addEventListener("click",listen);
+$("submitBtn").addEventListener("click",()=>submit($("answerInput").value));
+$("answerInput").addEventListener("keydown",e=>{if(e.key==="Enter")submit($("answerInput").value);});
+document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+$("settingsBtn").addEventListener("click",()=>{$("settings").style.display=$("settings").style.display==="block"?"none":"block";});
+$("saveSettings").addEventListener("click",saveSettings);
+$("resetProgress").addEventListener("click",resetSaved);
+stats();draw();
+})();
+</script>
+</body>
+</html>
