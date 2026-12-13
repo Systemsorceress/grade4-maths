@@ -1,0 +1,563 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiplication Rush</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#100d2b;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{padding:16px;background:#21184d}
+h1{margin:4px;color:#ffe66d;font-size:30px}
+header p{margin:6px;color:#c9c2ff}
+.game-wrap{max-width:950px;margin:auto;padding:14px}
+.stats{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:9px;margin-bottom:12px
+}
+.stat{
+ background:#29215a;padding:12px;border-radius:13px;
+ font-weight:bold;font-size:16px
+}
+.stat span{display:block;color:#ffe66d;font-size:22px;margin-top:5px}
+canvas{
+ display:block;width:100%;height:auto;
+ background:#19174c;border:3px solid #7465d9;
+ border-radius:18px;
+}
+.panel{
+ background:#241d50;padding:18px;border-radius:18px;
+ margin-top:14px;
+}
+.question{font-size:clamp(25px,5vw,40px);font-weight:900;color:#ffe66d}
+.instructions{color:#d4d0f5;font-size:14px}
+.answer-row{
+ display:flex;justify-content:center;gap:10px;
+ flex-wrap:wrap;margin:15px 0
+}
+input{
+ width:190px;padding:14px;border-radius:12px;
+ border:3px solid #927aff;font-size:25px;
+ text-align:center;font-weight:bold;outline:none;
+}
+input:focus{border-color:#55e6a5}
+button,select{
+ padding:13px 18px;border:0;border-radius:12px;
+ font-size:15px;font-weight:bold;cursor:pointer;
+}
+.primary{background:#8d68ff;color:white;box-shadow:0 4px #5436ae}
+.primary:active{transform:translateY(3px);box-shadow:none}
+.green{background:#38d99b;color:#102d29}
+.yellow{background:#ffe66d;color:#302500}
+.controls{
+ display:flex;justify-content:center;gap:9px;
+ flex-wrap:wrap;margin-top:12px
+}
+select{background:#fff;color:#241d50}
+#feedback{
+ min-height:30px;font-weight:bold;font-size:17px;
+ margin:10px;color:#9effc5
+}
+.settings{
+ display:flex;justify-content:center;align-items:center;
+ flex-wrap:wrap;gap:10px;margin:12px
+}
+.small{font-size:12px;color:#bcb5e8}
+@media(max-width:500px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ input{width:150px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>⚡ MULTIPLICATION RUSH ⚡</h1>
+ <p>Solve the multiplication challenge. Help your runner escape!</p>
+</header>
+
+<div class="game-wrap">
+
+ <div class="stats">
+  <div class="stat">⭐ SCORE<span id="score">0</span></div>
+  <div class="stat">❤️ LIVES<span id="lives">3</span></div>
+  <div class="stat">🪙 COINS<span id="coins">0</span></div>
+  <div class="stat">🔥 STREAK<span id="streak">0</span></div>
+ </div>
+
+ <canvas id="game" width="900" height="390"></canvas>
+
+ <div class="panel">
+  <div class="small">YOUR MULTIPLICATION CHALLENGE</div>
+  <div class="question" id="question">7 × 8 = ?</div>
+
+  <div class="answer-row">
+   <input id="answer" type="number" inputmode="numeric"
+    placeholder="Your answer" autocomplete="off">
+   <button class="primary" id="checkBtn" onclick="checkAnswer()">
+    CHECK ANSWER ✓
+   </button>
+  </div>
+
+  <div id="feedback">Press START GAME to begin!</div>
+  <div class="small" id="timer">Get ready!</div>
+ </div>
+
+ <div class="panel">
+  <div><b>🎮 GAME SETTINGS</b></div>
+
+  <div class="settings">
+   <label>Game mode:</label>
+   <select id="mode">
+    <option value="runner">Table Runner</option>
+    <option value="speed">Speed Challenge</option>
+    <option value="boss">Boss Battle</option>
+    <option value="practice">Practice Mode</option>
+   </select>
+
+   <label>Tables:</label>
+   <select id="tables">
+    <option value="7,8">7 and 8</option>
+    <option value="2,3,4,5">2 to 5</option>
+    <option value="6,7,8,9">6 to 9</option>
+    <option value="2,3,4,5,6,7,8,9,10,11,12">All tables</option>
+   </select>
+
+   <label>Difficulty:</label>
+   <select id="difficulty">
+    <option value="easy">Easy</option>
+    <option value="normal" selected>Normal</option>
+    <option value="hard">Hard</option>
+   </select>
+  </div>
+
+  <div class="controls">
+   <button class="green" onclick="startGame()">▶ START GAME</button>
+   <button class="yellow" onclick="restartGame()">↻ RESTART</button>
+  </div>
+ </div>
+
+ <p class="instructions">
+  💡 Read the question, calculate the answer, type it and press Enter.
+  Correct answers make your character jump!
+ </p>
+ <p class="small">Your progress is saved automatically on this device.</p>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+const $=id=>document.getElementById(id);
+
+let game={
+ running:false,
+ mode:"runner",
+ score:0,
+ lives:3,
+ coins:0,
+ streak:0,
+ question:0,
+ answer:0,
+ obstacleX:850,
+ speed:100,
+ timer:12,
+ timeLeft:12,
+ lastTime:0,
+ jumpY:0,
+ jumpVelocity:0,
+ jumping:false,
+ bossHealth:5,
+ frame:0,
+ nextQuestion:false
+};
+
+const ground=315;
+const playerX=145;
+
+function randomQuestion(){
+ const tables=$("tables").value.split(",").map(Number);
+ const a=tables[Math.floor(Math.random()*tables.length)];
+ const b=Math.floor(Math.random()*12)+1;
+ game.question=`${a} × ${b}`;
+ game.answer=a*b;
+ $("question").textContent=game.question+" = ?";
+ $("answer").value="";
+ $("answer").focus();
+ game.timeLeft=game.timer;
+ updateStats();
+}
+
+function updateStats(){
+ $("score").textContent=game.score;
+ $("lives").textContent=game.lives;
+ $("coins").textContent=game.coins;
+ $("streak").textContent=game.streak;
+}
+
+function feedback(message,color="#9effc5"){
+ $("feedback").textContent=message;
+ $("feedback").style.color=color;
+}
+
+function startGame(){
+ if(game.running)return;
+
+ game.mode=$("mode").value;
+ game.running=true;
+ game.lastTime=performance.now();
+
+ const difficulty=$("difficulty").value;
+ game.speed=difficulty==="easy"?75:
+            difficulty==="hard"?125:95;
+
+ game.timer=game.mode==="speed"?8:
+            game.mode==="practice"?30:12;
+
+ if(game.mode==="practice")game.speed=0;
+
+ $("answer").disabled=false;
+ $("checkBtn").disabled=false;
+
+ randomQuestion();
+ feedback("🚀 Game started! Solve the question!");
+ requestAnimationFrame(loop);
+}
+
+function restartGame(){
+ game.running=false;
+ game.score=0;
+ game.lives=3;
+ game.coins=0;
+ game.streak=0;
+ game.obstacleX=850;
+ game.jumpY=0;
+ game.jumpVelocity=0;
+ game.jumping=false;
+ game.bossHealth=5;
+ game.nextQuestion=false;
+ $("answer").disabled=false;
+ $("checkBtn").disabled=false;
+ updateStats();
+ $("question").textContent="7 × 8 = ?";
+ $("answer").value="";
+ $("timer").textContent="Ready!";
+ feedback("Press START GAME to begin!");
+ draw();
+}
+
+function checkAnswer(){
+ if(!game.running)return;
+
+ const value=$("answer").value.trim();
+
+ if(value===""){
+  feedback("✏️ Type your answer first!","#ffe66d");
+  $("answer").focus();
+  return;
+ }
+
+ if(Number(value)===game.answer){
+  correctAnswer();
+ }else{
+  game.streak=0;
+  updateStats();
+  feedback("Not quite! Try calculating again. 💪","#ff9d9d");
+  $("answer").value="";
+  $("answer").focus();
+ }
+}
+
+$("answer").addEventListener("keydown",e=>{
+ if(e.key==="Enter"){
+  e.preventDefault();
+  checkAnswer();
+ }
+});
+
+function correctAnswer(){
+ if(game.nextQuestion)return;
+ game.nextQuestion=true;
+
+ game.score+=10;
+ game.coins+=2;
+ game.streak++;
+
+ if(game.mode==="boss"){
+  game.bossHealth--;
+  if(game.bossHealth<=0){
+   game.score+=50;
+   feedback("🏆 BOSS DEFEATED! AMAZING WORK!");
+   game.bossHealth=5;
+  }else{
+   feedback("💥 HIT THE BOSS! Keep going!");
+  }
+ }else{
+  feedback("🎉 CORRECT! AWESOME JUMP!");
+ }
+
+ game.jumping=true;
+ game.jumpVelocity=-570;
+
+ updateStats();
+
+ // Clear the obstacle after the correct answer.
+ game.obstacleX=-100;
+
+ setTimeout(()=>{
+  if(!game.running)return;
+  game.obstacleX=850;
+  game.nextQuestion=false;
+  randomQuestion();
+ },1000);
+}
+
+function missObstacle(){
+ if(game.nextQuestion)return;
+ game.nextQuestion=true;
+
+ game.lives--;
+ game.streak=0;
+ updateStats();
+
+ feedback("💥 Oops! The obstacle got you. Keep trying!","#ff9999");
+
+ if(game.lives<=0){
+  game.running=false;
+  feedback("GAME OVER! Final score: "+game.score,"#ffe66d");
+  $("timer").textContent="Press RESTART to play again.";
+  saveProgress();
+  return;
+ }
+
+ game.obstacleX=-100;
+
+ setTimeout(()=>{
+  if(!game.running)return;
+  game.obstacleX=850;
+  game.nextQuestion=false;
+  randomQuestion();
+ },1000);
+}
+
+function saveProgress(){
+ const best=Math.max(
+  Number(localStorage.getItem("rushBest")||0),
+  game.score
+ );
+ localStorage.setItem("rushBest",best);
+}
+
+function drawBackground(){
+ const gradient=ctx.createLinearGradient(0,0,0,390);
+ gradient.addColorStop(0,"#17164b");
+ gradient.addColorStop(1,"#39316d");
+ ctx.fillStyle=gradient;
+ ctx.fillRect(0,0,900,390);
+
+ // Stars
+ for(let i=0;i<35;i++){
+  const x=(i*137)%900;
+  const y=(i*47)%190;
+  ctx.fillStyle="#fff4ad";
+  ctx.fillRect(x,y,3,3);
+ }
+
+ // Mountains
+ ctx.fillStyle="#28245c";
+ ctx.beginPath();
+ ctx.moveTo(0,290);
+ for(let x=0;x<=900;x+=100){
+  ctx.lineTo(x,210+Math.sin(x/90)*45);
+ }
+ ctx.lineTo(900,315);
+ ctx.lineTo(0,315);
+ ctx.fill();
+
+ // Ground
+ ctx.fillStyle="#30245e";
+ ctx.fillRect(0,ground,900,75);
+ ctx.fillStyle="#58e3a4";
+ ctx.fillRect(0,ground,900,5);
+
+ // Ground markings
+ ctx.fillStyle="#7465bd";
+ for(let x=0;x<900;x+=70){
+  ctx.fillRect(x,350,35,5);
+ }
+}
+
+function drawPlayer(){
+ const x=playerX;
+ const y=ground-game.jumpY;
+
+ // Shadow
+ ctx.fillStyle="rgba(0,0,0,.25)";
+ ctx.beginPath();
+ ctx.ellipse(x,ground+8,25,6,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.lineWidth=7;
+ ctx.lineCap="round";
+ ctx.strokeStyle="#ffe66d";
+
+ // Head
+ ctx.fillStyle="#ffe0bd";
+ ctx.beginPath();
+ ctx.arc(x,y-55,15,0,Math.PI*2);
+ ctx.fill();
+
+ // Eyes
+ ctx.fillStyle="#241d50";
+ ctx.beginPath();
+ ctx.arc(x+5,y-57,2,0,Math.PI*2);
+ ctx.fill();
+
+ // Body
+ ctx.strokeStyle="#65dfff";
+ ctx.beginPath();
+ ctx.moveTo(x,y-39);
+ ctx.lineTo(x,y-5);
+ ctx.stroke();
+
+ // Arms
+ ctx.strokeStyle="#ffe66d";
+ ctx.beginPath();
+ ctx.moveTo(x,y-32);
+ ctx.lineTo(x-17,y-17);
+ ctx.moveTo(x,y-32);
+ ctx.lineTo(x+18,y-20);
+ ctx.stroke();
+
+ // Legs
+ ctx.strokeStyle="#ff82b2";
+ ctx.beginPath();
+ ctx.moveTo(x,y-5);
+ ctx.lineTo(x-13,y+12);
+ ctx.moveTo(x,y-5);
+ ctx.lineTo(x+15,y+12);
+ ctx.stroke();
+}
+
+function drawObstacle(){
+ if(game.obstacleX< -50)return;
+
+ const x=game.obstacleX;
+ const y=ground-40;
+
+ ctx.fillStyle="#ff5d75";
+ ctx.beginPath();
+ ctx.moveTo(x,y+40);
+ ctx.lineTo(x+22,y);
+ ctx.lineTo(x+44,y+40);
+ ctx.closePath();
+ ctx.fill();
+
+ ctx.fillStyle="#ffe66d";
+ ctx.fillRect(x+17,y+20,10,5);
+}
+
+function drawBoss(){
+ if(game.mode!=="boss")return;
+
+ ctx.fillStyle="#ff5b85";
+ ctx.beginPath();
+ ctx.arc(730,130,48,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="white";
+ ctx.beginPath();
+ ctx.arc(714,120,8,0,Math.PI*2);
+ ctx.arc(746,120,8,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#25143e";
+ ctx.fillRect(705,145,50,8);
+
+ ctx.fillStyle="#fff";
+ ctx.font="bold 17px Arial";
+ ctx.fillText("BOSS",700,65);
+
+ ctx.fillStyle="#fff";
+ ctx.fillRect(665,185,130,12);
+ ctx.fillStyle="#ff5575";
+ ctx.fillRect(665,185,130*(game.bossHealth/5),12);
+}
+
+function draw(){
+ drawBackground();
+ drawObstacle();
+ drawPlayer();
+ drawBoss();
+
+ ctx.fillStyle="white";
+ ctx.font="bold 18px Arial";
+ ctx.fillText("MULTIPLICATION RUNNER",25,35);
+
+ if(!game.running){
+  ctx.fillStyle="rgba(10,8,35,.5)";
+  ctx.fillRect(0,0,900,390);
+  ctx.fillStyle="#ffe66d";
+  ctx.font="bold 32px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("READY, PLAYER ONE?",450,170);
+  ctx.font="18px Arial";
+  ctx.fillStyle="white";
+  ctx.fillText("Type the answer to jump!",450,210);
+  ctx.textAlign="left";
+ }
+}
+
+function loop(now){
+ if(!game.running)return;
+
+ const dt=Math.min((now-game.lastTime)/1000,.04);
+ game.lastTime=now;
+ game.frame++;
+
+ if(!game.nextQuestion){
+  game.timeLeft-=dt;
+
+  if(game.mode!=="practice"){
+   game.obstacleX-=game.speed*dt;
+  }
+
+  if(game.timeLeft<=0 && game.mode!=="practice"){
+   missObstacle();
+  }
+
+  if(game.obstacleX<playerX+20 && game.obstacleX>playerX-30
+     && !game.jumping && game.mode!=="practice"){
+   missObstacle();
+  }
+ }
+
+ // Jump physics
+ if(game.jumping){
+  game.jumpY+=game.jumpVelocity*dt;
+  game.jumpVelocity+=1450*dt;
+
+  if(game.jumpY<=0){
+   game.jumpY=0;
+   game.jumpVelocity=0;
+   game.jumping=false;
+  }
+ }
+
+ $("timer").textContent=game.mode==="practice"
+  ?"Practice mode – take your time!"
+  :"Time remaining: "+Math.max(0,Math.ceil(game.timeLeft))+" seconds";
+
+ draw();
+ requestAnimationFrame(loop);
+}
+
+draw();
+updateStats();
+</script>
+</body>
+</html>
