@@ -135,7 +135,9 @@ kbd{font:inherit;font-size:16px;background:var(--paper);border-radius:8px;paddin
 .ico svg{width:24px;height:24px;fill:#fff;stroke:#fff}
 .menu-open #corner{display:none}#pbtn{display:none}.playing #pbtn{display:grid}
 #touch{position:fixed;inset:0;display:none;z-index:4;touch-action:none}
-.playing #touch{display:block}
+.ingame #touch{display:block}
+/* during questions and pause the buttons stay in view, behind the panel */
+.ingame:not(.playing) #touch{z-index:auto;pointer-events:none}
 .tb{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));width:80px;height:80px;border-radius:50%;background:rgba(20,45,60,.55);border:4px solid rgba(255,255,255,.85);display:grid;place-items:center;pointer-events:none}
 .tb svg{width:42px;height:42px;fill:#fff}
 .tb.on{background:rgba(255,196,46,.8);transform:scale(.94)}
@@ -872,7 +874,7 @@ function answer(b){if(!Q||Q.done||performance.now()-Q.at<320)return;const f=fact
  else{Q.done=true;$('answers').classList.add('done');for(const a of $('answers').children)if(+a.dataset.v===Q.ans)a.classList.add('good');const s=$('qslot');s.textContent=Q.ans;s.className='ok';
   if(Q.own&&L.queue.length>1){const k=L.queue.shift();L.queue.splice(Math.min(2,L.queue.length),0,k);}
   H.append(dots(Q.n,Q.k));const d=document.createElement('div');d.innerHTML=`<p><b>${Q.n} × ${Q.k} = ${Q.n*Q.k}.</b> Say it out loud, then have another go!</p>`;const n=document.createElement('button');n.className='btn small';n.style.marginTop='10px';n.textContent='Try another question';const o=Q;n.onclick=()=>ask({kind:o.kind,title:o.title,can:o.can,win:o.win,review:o.review});d.append(n);H.append(d);n.focus({preventScroll:true});store();}}
-function closeQuiz(){Q=null;Snd.quiet=false;show(null);G.mode='play';K.r=K.kr;K.l=K.kl;if(document.activeElement)document.activeElement.blur();}
+function closeQuiz(){Q=null;Snd.quiet=false;G.mode='play';show(null);K.r=K.kr;K.l=K.kl;if(document.activeElement)document.activeElement.blur();}
 function askPortal(){const n=L.queue.length;ask({kind:'portal',title:`The portal needs ${n} more crystal${n>1?'s':''} to light up!`,can:true,win:()=>{burst(L.portal.x,L.portal.y-80,16,GEMS);if(L.queue.length)askPortal();}});}
 function rescue(){ask({kind:'rescue',title:'Max is out of hearts! Answer this to wake him up with three new hearts.',can:false,win:()=>{G.hearts=3;P.down=0;P.inv=2.5;P.x=G.cp.x;P.y=G.cp.y;P.vx=P.vy=0;P.safe={...G.cp};P.cheer=.8;L.pr=[];confetti(P.x,P.y-40,26);Snd.play('check');}});}
 
@@ -981,7 +983,7 @@ addEventListener('resize',resize);
 function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000||0,.05);last=now;
  // if this computer is struggling, draw at a lower resolution instead of dropping frames
  if(G.mode==='play'){slow=clamp(slow+(dt>.027?1:-1.5),0,200);if(slow>75&&quality>.55){quality*=.78;slow=0;resize();}}tickFrame(dt);}
-function tickFrame(dt){G.t+=dt;if(G.mode==='play'){const n=Math.max(1,Math.ceil(dt*100));for(let i=0;i<n&&G.mode==='play';i++)update(dt/n);}
+function tickFrame(dt){G.t+=dt;const bc=document.body.classList;bc.toggle('playing',G.mode==='play');bc.toggle('ingame',['play','quiz','pause'].includes(G.mode));if(G.mode==='play'){const n=Math.max(1,Math.ceil(dt*100));for(let i=0;i<n&&G.mode==='play';i++)update(dt/n);}
  X.setTransform(RS,0,0,RS,0,0);if(L&&['play','quiz','pause','complete'].includes(G.mode))renderLevel(X,dt);else renderTitle(X,dt);
  if(cur==='map'){const c=$('mapmax').getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,90,84);drawMax(c,45,80,{...save.wear,st:G.t%6>4?'sit':'idle',t:G.t,f:G.mf,scale:1});}
  if(cur==='shop'){const c=$('shopmax').getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,270,290);ell(c,140,266,88,13);fill(c,'rgba(120,70,20,.2)');drawMax(c,142,266,{...save.wear,st:['idle','run','cheer','idle'][Math.floor(G.t/2.5)%4],t:G.t,scale:2.75});}}
