@@ -135,8 +135,8 @@ kbd{font:inherit;font-size:16px;background:var(--paper);border-radius:8px;paddin
 .ico svg{width:24px;height:24px;fill:#fff;stroke:#fff}
 .menu-open #corner{display:none}#pbtn{display:none}.playing #pbtn{display:grid}
 #touch{position:fixed;inset:0;display:none;z-index:4;touch-action:none}
-.touch.playing #touch{display:block}
-.tb{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.3);border:4px solid rgba(255,255,255,.75);display:grid;place-items:center;pointer-events:none}
+.playing #touch{display:block}
+.tb{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));width:80px;height:80px;border-radius:50%;background:rgba(20,45,60,.55);border:4px solid rgba(255,255,255,.85);display:grid;place-items:center;pointer-events:none}
 .tb svg{width:42px;height:42px;fill:#fff}
 .tb.on{background:rgba(255,196,46,.8);transform:scale(.94)}
 #tl{left:calc(16px + env(safe-area-inset-left))}#tr{left:calc(112px + env(safe-area-inset-left))}
@@ -184,7 +184,7 @@ kbd{font:inherit;font-size:16px;background:var(--paper);border-radius:8px;paddin
  <section class="screen" id="shop"><div class="panel"><button class="x" data-back aria-label="Close">✕</button><div class="left"><h2>Wardrobe</h2><canvas id="shopmax" width="540" height="580"></canvas><p id="shopcoins"></p></div><div class="right"><div class="tabs" id="tabs"></div><div class="items" id="items"></div></div></div></section>
  <section class="screen" id="awards"><div class="panel"><button class="x" data-back aria-label="Close">✕</button><h2>World badges and achievements</h2><div class="bad" id="badges"></div><div class="achs" id="achs"></div></div></section>
  <section class="screen" id="tables"><div class="panel"><button class="x" data-back aria-label="Close">✕</button><h2>My times tables</h2><table id="grid"></table><div class="key"><span style="background:#efdfbc">Not met yet</span><span style="background:#ffb09f">Needs practice</span><span style="background:#ffd45e">Learning</span><span style="background:#6cc257">Mastered</span></div></div></section>
- <section class="screen" id="settings"><div class="panel"><button class="x" data-back aria-label="Close">✕</button><h2>How to play</h2><div class="cols"><div><ul><li><kbd>←</kbd> <kbd>→</kbd> run</li><li><kbd>Space</kbd> jump (hold to go higher)</li><li><kbd>X</kbd> bark to dizzy enemies</li><li><kbd>1</kbd>–<kbd>4</kbd> pick an answer</li><li><kbd>P</kbd> pause, <kbd>M</kbd> mute</li></ul><p style="font-size:17px;margin-top:8px">Bounce on enemies to defeat them. Spiky helmets hurt, so bark first! Win 12 crystals to power each portal.</p></div><div id="togs"></div></div></div></section>
+ <section class="screen" id="settings"><div class="panel"><button class="x" data-back aria-label="Close">✕</button><h2>How to play</h2><div class="cols"><div><ul><li><kbd>←</kbd> <kbd>→</kbd> run</li><li><kbd>Space</kbd> jump (hold to go higher)</li><li><kbd>X</kbd> bark to dizzy enemies</li><li><kbd>1</kbd>–<kbd>4</kbd> pick an answer</li><li><kbd>P</kbd> pause, <kbd>M</kbd> mute</li><li>No keyboard? Use the buttons on the screen</li></ul><p style="font-size:17px;margin-top:8px">Bounce on enemies to defeat them. Spiky helmets hurt, so bark first! Win 12 crystals to power each portal.</p></div><div id="togs"></div></div></div></section>
 </div></div>
 <div id="corner"><button class="ico" id="mbtn" aria-label="Mute sound"></button><button class="ico" id="pbtn" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></button></div>
 <div id="toast" role="status"></div>
@@ -609,8 +609,8 @@ function buildLevel(w,names){
  const tiers=[[1,2,10],[5,3,11],[4,6,9],[7,8,12]];L.queue=tiers.flatMap(a=>shuffle([...a]));
  P=newPlayer(110,11*TILE);G.cp={x:110,y:11*TILE};G.w=w;G.hearts=3;G.run={right:0,first:0,wrong:0,hurt:0,coins:0,stars:0,t:0};G.finish=0;G.streak5=0;
  const tch=document.body.classList.contains('touch');
- if(w===1&&!names){L.signs.push({x:250,s:tch?'Use the arrows to run':'Run with ← and →'},{x:640,s:tch?'Tap the big arrow to jump':'Space jumps. Hold it to go higher!'});const g=L.en.find(e=>e.k==='G');if(g)L.signs.push({x:g.x-330,s:'Bump the riddle guard to battle!'});const h=L.ch[0];if(h)L.signs.push({x:h.x-330,s:'Treasure chests hide crystals'});const s=L.ch.find(c=>c.sec);if(s)L.signs.push({x:s.x-430,s:'Some walls are not real...'});}
- if(w===8)L.signs.push({x:330,s:tch?'Keep tapping jump to swim up':'Keep tapping Space to swim up'});
+ if(w===1&&!names){L.signs.push({x:250,s:tch?'Use the arrows to run':'Run with ← and → keys or buttons'},{x:640,s:tch?'Tap the big arrow to jump':'Space or the big arrow jumps. Hold to go higher!'});const g=L.en.find(e=>e.k==='G');if(g)L.signs.push({x:g.x-330,s:'Bump the riddle guard to battle!'});const h=L.ch[0];if(h)L.signs.push({x:h.x-330,s:'Treasure chests hide crystals'});const s=L.ch.find(c=>c.sec);if(s)L.signs.push({x:s.x-430,s:'Some walls are not real...'});}
+ if(w===8)L.signs.push({x:330,s:tch?'Keep tapping jump to swim up':'Keep tapping jump to swim up'});
  G.camX=0;G.camY=LH-VH;}
 function buildBoss(){buildLevel(12,'intro');const cols=28;L.cols=cols;L.W=cols*TILE;L.g=new Uint8Array(cols*ROWS);L.en=[];L.co=[];L.pits=[];L.signs=[];L.deco=[];
  for(let r=11;r<14;r++)for(let c=0;c<cols;c++)L.g[r*cols+c]=1;for(const[a,b]of[[3,7],[12,16],[21,25]])for(let c=a;c<b;c++)L.g[8*cols+c]=6;
@@ -959,9 +959,14 @@ addEventListener('blur',()=>{K.kl=K.kr=K.kj=K.tl=K.tr=K.tj=0;sync();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.mode==='play')pause();if(Snd.ctx)Snd.ctx.suspend();store();}else if(Snd.ctx)Snd.ctx.resume();});
 // touch: any finger, sliding between arrows works
 const TB=[['tl','tl'],['tr','tr'],['tj','tj'],['tbk','bk']];let tbox=null,bkHeld=false;
-function touchEv(e){if(G.mode!=='play')return;e.preventDefault();tbox=tbox||TB.map(([id])=>$(id).getBoundingClientRect());const on={};for(const t of e.touches)TB.forEach(([id,k],i)=>{const b=tbox[i],m=18;if(t.clientX>b.left-m&&t.clientX<b.right+m&&t.clientY>b.top-m-14&&t.clientY<b.bottom+m+20){if((k==='tl'&&on.tr)||(k==='tr'&&on.tl))return;on[k]=1;}});
+function touchEv(e){if(G.mode!=='play'){K.tl=K.tr=K.tj=0;bkHeld=false;TB.forEach(([id])=>$(id).classList.remove('on'));sync();return;}e.preventDefault();tbox=tbox||TB.map(([id])=>$(id).getBoundingClientRect());const on={};for(const t of e.touches)TB.forEach(([id,k],i)=>{const b=tbox[i],m=18;if(t.clientX>b.left-m&&t.clientX<b.right+m&&t.clientY>b.top-m-14&&t.clientY<b.bottom+m+20){if((k==='tl'&&on.tr)||(k==='tr'&&on.tl))return;on[k]=1;}});
  if(on.tj&&!K.tj)press();if(on.bk&&!bkHeld)bark();bkHeld=!!on.bk;K.tl=on.tl||0;K.tr=on.tr||0;K.tj=on.tj||0;TB.forEach(([id,k])=>$(id).classList.toggle('on',!!on[k]));sync();}
 for(const t of['touchstart','touchmove','touchend','touchcancel'])$('touch').addEventListener(t,touchEv,{passive:false});
+// the same buttons work with a mouse: hold to run, hold to jump higher
+let mdown=false;const mouseEv=(e,on)=>touchEv({touches:on?[e]:[],preventDefault(){e.preventDefault();}});
+$('touch').addEventListener('mousedown',e=>{if(e.button===0){mdown=true;mouseEv(e,true);}});
+addEventListener('mousemove',e=>{if(mdown){mdown=!!(e.buttons&1);mouseEv(e,mdown);}});
+addEventListener('mouseup',e=>{if(mdown&&e.button===0){mdown=false;mouseEv(e,false);}});
 const enableTouch=()=>{document.body.classList.add('touch');tbox=null;resize();};
 addEventListener('touchstart',()=>{Snd.init();if(!document.body.classList.contains('touch'))enableTouch();},{passive:true});
 addEventListener('pointerdown',()=>Snd.init());document.addEventListener('contextmenu',e=>e.preventDefault());
