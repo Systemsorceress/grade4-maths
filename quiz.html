@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year 5 Maths Challenge</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --bg:#100d27;
+  --panel:#1c1740;
+  --panel2:#292052;
+  --purple:#9275ff;
+  --pink:#ff72b6;
+  --cyan:#65d9ff;
+  --green:#65e6a4;
+  --white:#f8f6ff;
+  --muted:#b9b2d8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Nunito',sans-serif;
+  background:radial-gradient(circle at top,#30215c,var(--bg) 65%);
+  color:var(--white);
+  min-height:100vh;
+  padding:20px;
+}
+.container{max-width:850px;margin:auto}
+header{text-align:center;margin:15px 0 25px}
+header h1{font-size:clamp(28px,5vw,43px);margin:0;font-weight:900}
+header p{color:var(--muted);margin:8px 0}
+.tag{
+  display:inline-block;
+  background:#392b6a;
+  color:#d8ccff;
+  border-radius:30px;
+  padding:7px 15px;
+  font-size:12px;
+  font-weight:900;
+  margin-bottom:12px;
+}
+.stats{display:flex;gap:12px;margin-bottom:18px}
+.stat{
+  flex:1;background:var(--panel);
+  padding:13px;border-radius:15px;text-align:center;
+  border:1px solid #45376e;
+}
+.stat small{display:block;color:var(--muted);font-size:11px}
+.stat strong{font-size:21px}
+.progress-bg{
+  height:9px;background:#302850;border-radius:20px;
+  overflow:hidden;margin-bottom:20px;
+}
+.progress{
+  height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink));
+  transition:.3s;
+}
+.card{
+  background:var(--panel);
+  border:1px solid #44376e;
+  border-radius:23px;
+  padding:clamp(18px,4vw,32px);
+  box-shadow:0 15px 45px #0004;
+}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.category{
+  color:var(--cyan);font-size:12px;font-weight:900;
+  text-transform:uppercase;letter-spacing:1px;
+}
+.level{color:var(--muted);font-size:12px}
+.question{
+  font-size:clamp(22px,4vw,31px);
+  font-weight:900;line-height:1.35;
+  margin:28px 0 15px;
+}
+.instruction{
+  color:var(--muted);font-size:14px;
+  background:#29224b;padding:12px 15px;border-radius:12px;
+  margin-bottom:20px;
+}
+.answer-label{font-size:13px;font-weight:900;margin-bottom:8px;display:block}
+.answer{
+  width:100%;padding:16px;
+  border:2px solid #514477;
+  background:#100d27;color:white;
+  border-radius:13px;font-size:20px;
+  font-family:inherit;font-weight:800;
+  outline:none;
+}
+.answer:focus{border-color:var(--purple)}
+button{
+  border:0;border-radius:13px;padding:14px 20px;
+  font-family:inherit;font-weight:900;font-size:15px;
+  cursor:pointer;transition:.2s;
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.check{
+  width:100%;margin-top:13px;
+  background:linear-gradient(90deg,#8b6cff,#b46bff);
+  color:white;
+}
+.next{
+  width:100%;margin-top:12px;
+  background:var(--green);color:#102b20;
+  display:none;
+}
+.feedback{
+  display:none;text-align:center;
+  margin-top:20px;padding:18px;
+  border-radius:16px;background:#29224b;
+}
+.feedback img{
+  max-width:100%;width:230px;height:175px;
+  object-fit:cover;border-radius:13px;margin:12px auto;
+  display:block;
+}
+.feedback h3{margin:5px 0;font-size:21px}
+.feedback p{color:var(--muted);margin:5px}
+.hint{font-size:12px;color:var(--muted);margin-top:10px}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin:20px}
+#result{display:none;text-align:center}
+#result h2{font-size:32px}
+#result .big{font-size:55px;margin:15px}
+.restart{background:var(--purple);color:white;margin-top:15px}
+@media(max-width:500px){
+  body{padding:12px}
+  .stats{gap:7px}
+  .stat{padding:10px 5px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="tag">🎮 YEAR 5 MATHS MISSION</div>
+  <h1>🧠 Maths Challenge!</h1>
+  <p>Think. Solve. Enter. Conquer!</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><small>YOUR SCORE</small><strong id="score">0</strong></div>
+  <div class="stat"><small>QUESTION</small><strong id="number">1/30</strong></div>
+  <div class="stat"><small>COMPLETED</small><strong id="completed">0</strong></div>
+</div>
+
+<div class="progress-bg"><div class="progress" id="progress"></div></div>
+
+<div class="card" id="game">
+  <div class="topline">
+    <span class="category" id="category">PLACE VALUE</span>
+    <span class="level" id="level">LEVEL 1</span>
+  </div>
+
+  <div class="question" id="question"></div>
+
+  <div class="instruction">
+    📓 Solve this question in your own notebook first.
+    Then enter ONLY your final answer below!
+  </div>
+
+  <label class="answer-label" for="answer">YOUR FINAL ANSWER</label>
+  <input class="answer" id="answer" type="text"
+         placeholder="Type your answer here..."
+         autocomplete="off">
+
+  <button class="check" id="check" onclick="checkAnswer()">CHECK ANSWER ✨</button>
+
+  <div class="feedback" id="feedback">
+    <h3 id="feedbackTitle"></h3>
+    <img id="reaction" src="" alt="Reaction GIF">
+    <p id="feedbackText"></p>
+  </div>
+
+  <button class="next" id="next" onclick="nextQuestion()">NEXT QUESTION ➜</button>
+  <div class="hint">💡 You can try again if your answer is incorrect.</div>
+</div>
+
+<div class="card" id="result">
+  <div class="tag">🏆 MISSION COMPLETE</div>
+  <h2>YOU DID IT!</h2>
+  <div class="big">🎉</div>
+  <h3 id="finalScore"></h3>
+  <p id="finalMessage"></p>
+  <button class="restart" onclick="restartGame()">PLAY AGAIN ↻</button>
+</div>
+
+<div class="footer">Keep practising. Every mistake helps you learn! 💜</div>
+</div>
+
+<script>
+const questions = [
+  {c:"Number & Place Value",q:"What is the value of the digit 7 in 47,392?",a:"7000"},
+  {c:"Number & Place Value",q:"Write 6,305 in expanded form.",a:"6000+300+5"},
+  {c:"Number & Place Value",q:"What number is 1,000 more than 8,765?",a:"9765"},
+  {c:"Number & Place Value",q:"What number is 100 less than 5,432?",a:"5332"},
+  {c:"Number & Place Value",q:"Arrange these numbers in ascending order: 4,321; 4,123; 4,312.",a:"4123,4312,4321"},
+  {c:"Number & Place Value",q:"What is the smallest 5-digit number?",a:"10000"},
+  {c:"Number & Place Value",q:"Round 6,847 to the nearest 100.",a:"6800"},
+  {c:"Number & Place Value",q:"Round 3,756 to the nearest 1,000.",a:"4000"},
+  {c:"Number & Place Value",q:"What is the Roman numeral for 84?",a:"lxxxiv"},
+  {c:"Number & Place Value",q:"What is the next multiple of 6 after 36?",a:"42"},
+
+  {c:"Addition & Subtraction",q:"Calculate: 4,567 + 2,389",a:"6956"},
+  {c:"Addition & Subtraction",q:"Calculate: 8,003 − 3,758",a:"4245"},
+  {c:"Addition & Subtraction",q:"A library has 2,450 books. It buys 1,275 more. How many books are there now?",a:"3725"},
+  {c:"Addition & Subtraction",q:"A shop had 5,000 pencils and sold 2,786. How many are left?",a:"2214"},
+  {c:"Addition & Subtraction",q:"Calculate: 12,450 + 8,675",a:"21125"},
+  {c:"Addition & Subtraction",q:"Calculate: 20,000 − 9,876",a:"10124"},
+
+  {c:"Multiplication",q:"Calculate: 34 × 6",a:"204"},
+  {c:"Multiplication",q:"Calculate: 125 × 8",a:"1000"},
+  {c:"Multiplication",q:"Calculate: 46 × 12",a:"552"},
+  {c:"Multiplication",q:"A box contains 24 chocolates. How many chocolates are in 15 boxes?",a:"360"},
+  {c:"Multiplication",q:"Calculate: 305 × 7",a:"2135"},
+  {c:"Multiplication",q:"Find the missing number: 9 × ___ = 108",a:"12"},
+
+  {c:"Division",q:"Calculate: 144 ÷ 12",a:"12"},
+  {c:"Division",q:"Calculate: 936 ÷ 9",a:"104"},
+  {c:"Division",q:"72 sweets are shared equally among 8 children. How many sweets does each child get?",a:"9"},
+  {c:"Division",q:"Calculate: 1,260 ÷ 10",a:"126"},
+  {c:"Division",q:"Calculate: 864 ÷ 6",a:"144"},
+
+  {c:"Mixed Operations",q:"Calculate: 8 + 4 × 3",a:"20"},
+  {c:"Mixed Operations",q:"A teacher has 6 packs of 12 markers. She gives away 17 markers. How many remain?",a:"55"},
+  {c:"Mixed Operations",q:"A bus travels 45 km each day for 6 days. How far does it travel altogether?",a:"270"}
+];
+
+const correctGifs = [
+  "https://media.giphy.com/media/ICOgUNjpvO0PC/giphy.gif",
+  "https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif",
+  "https://media.giphy.com/media/5GoVLqeAOo6PK/giphy.gif"
+];
+
+const wrongGifs = [
+  "https://media.giphy.com/media/3o6ZtaO9BZHcOjmErm/giphy.gif",
+  "https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif",
+  "https://media.giphy.com/media/l3q2K5jinAlChoCLS/giphy.gif"
+];
+
+let current = 0;
+let score = 0;
+let completed = 0;
+let answered = false;
+
+const $ = id => document.getElementById(id);
+
+function normalise(value) {
+  return value.toLowerCase()
+    .replace(/,/g,"")
+    .replace(/\s+/g,"")
+    .replace(/[£$]/g,"");
+}
+
+function showQuestion() {
+  const q = questions[current];
+  $("category").textContent = q.c;
+  $("question").textContent = q.q;
+  $("number").textContent = `${current+1}/${questions.length}`;
+  $("level").textContent = `LEVEL ${Math.floor(current/5)+1}`;
+  $("answer").value = "";
+  $("answer").disabled = false;
+  $("check").style.display = "block";
+  $("next").style.display = "none";
+  $("feedback").style.display = "none";
+  $("answer").focus();
+  answered = false;
+  updateStats();
+}
+
+function updateStats() {
+  $("score").textContent = score;
+  $("completed").textContent = completed;
+  $("progress").style.width = (completed/questions.length*100)+"%";
+}
+
+function checkAnswer() {
+  if(answered) return;
+
+  const entered = normalise($("answer").value);
+  if(!entered) {
+    $("answer").focus();
+    return;
+  }
+
+  const correct = normalise(questions[current].a);
+  $("feedback").style.display = "block";
+
+  if(entered === correct) {
+    answered = true;
+    completed++;
+    score += 10;
+
+    $("feedbackTitle").textContent = "🎉 CORRECT! AMAZING!";
+    $("feedbackTitle").style.color = "#65e6a4";
+    $("feedbackText").textContent = "You got it right! Keep up the brilliant work!";
+    $("reaction").src = correctGifs[Math.floor(Math.random()*correctGifs.length)];
+
+    $("check").style.display = "none";
+    $("next").style.display = "block";
+    $("answer").disabled = true;
+  } else {
+    $("feedbackTitle").textContent = "OOPS! NOT QUITE 😅";
+    $("feedbackTitle").style.color = "#ff72b6";
+    $("feedbackText").textContent = "Have another look at your working and try again!";
+    $("reaction").src = wrongGifs[Math.floor(Math.random()*wrongGifs.length)];
+  }
+
+  updateStats();
+}
+
+function nextQuestion() {
+  current++;
+  if(current >= questions.length) {
+    finishGame();
+  } else {
+    showQuestion();
+  }
+}
+
+function finishGame() {
+  $("game").style.display = "none";
+  $("result").style.display = "block";
+  $("finalScore").textContent = `${score} / ${questions.length*10} POINTS`;
+
+  if(score >= 270) {
+    $("finalMessage").textContent = "Maths superstar! You absolutely smashed it! 🌟";
+  } else if(score >= 200) {
+    $("finalMessage").textContent = "Fantastic effort! You are getting stronger at maths! 🚀";
+  } else {
+    $("finalMessage").textContent = "Well done for completing the challenge! Keep practising! 💪";
+  }
+  updateStats();
+}
+
+function restartGame() {
+  current = 0;
+  score = 0;
+  completed = 0;
+  $("game").style.display = "block";
+  $("result").style.display = "none";
+  showQuestion();
+}
+
+$("answer").addEventListener("keydown", e => {
+  if(e.key === "Enter") {
+    if(answered) nextQuestion();
+    else checkAnswer();
+  }
+});
+
+showQuestion();
+</script>
+</body>
+</html>
